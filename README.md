@@ -16,6 +16,7 @@ This is Kotlin/Gradle weekly-task-planner console app with XML persistence and s
 
 
 **  How to run it**
+
 Requires Java 25. Gradle is downloaded automatically by the included wrapper.
 
     bash

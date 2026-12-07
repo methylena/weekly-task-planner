@@ -5,9 +5,13 @@ This is Kotlin/Gradle weekly-task-planner console app with XML persistence and s
 
 **Stack**
 **Language**: Kotlin
+
 **Framework** / runtime: Kotlin/JVM 25 with Gradle
+
 **Notable libraries**: Jackson XML/JSON, Kotlin Logging, SLF4J Simple
+
 **Testing**: JUnit 5 via kotlin("test")
+
 **Quality/reporting**: ktlint, JaCoCo, Dokka
 
 

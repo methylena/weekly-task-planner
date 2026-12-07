@@ -1,7 +1,14 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
+import model.Task
+import model.dayName
+import persistence.JSONSerializer
+import service.TaskService
+import utils.readNextBoolean
+import utils.readNextInt
+import utils.readNextLine
+import java.io.File
 
-
-val taskService = TaskService()
+val taskService = TaskService(JSONSerializer(File("tasks.json")))
 private val logger = KotlinLogging.logger {}
 
 fun main() {
@@ -28,7 +35,7 @@ fun runMenu() {
 
 fun mainMenu(): Int {
     print(
-        """ 
+        """
          > ----------------------------------
          > |      WEEKLY PLANNER APP        |
          > ----------------------------------
@@ -51,13 +58,11 @@ fun addTask() {
     val title = readNextLine("Task Title: ")
     val description = readNextLine("Description: ")
     val day = readDayOfWeek()
-    val priority = readNextInt("Priority (1-5): ")
+    val points = readNextInt("Default points: ")
 
-    taskService.addTask(
-        Task(0, title, description, day, priority, false)
-    )
+    taskService.addTask(Task(0, day, title, description, "not started", points))
 
-    println("Task added to $day")
+    println("Task added to ${dayName(day)}")
 }
 
 fun listAllTasks() {
@@ -73,9 +78,9 @@ fun listTasksByDay() {
     val day = readDayOfWeek()
     val tasks = taskService.getTasksByDay(day)
     if (tasks.isEmpty()) {
-        println("No tasks scheduled for $day.")
+        println("No tasks scheduled for ${dayName(day)}.")
     } else {
-        println("--- Tasks for $day ---")
+        println("--- Tasks for ${dayName(day)} ---")
         tasks.forEach { println(it) }
     }
 }
@@ -95,10 +100,11 @@ fun updateTask() {
     val title = readNextLine("New Title: ")
     val description = readNextLine("New Description: ")
     val day = readDayOfWeek()
-    val priority = readNextInt("New Priority (1-5): ")
+    val points = readNextInt("New default points: ")
     val isCompleted = readNextBoolean("Is completed? (y/n): ")
+    val status = if (isCompleted) "complete" else "not started"
 
-    val updated = Task(id, title, description, day, priority, isCompleted)
+    val updated = Task(id, day, title, description, status, points)
 
     if (taskService.updateTask(id, updated)) {
         println("Task updated")
@@ -117,19 +123,12 @@ fun deleteTask() {
     }
 }
 
-// Вспомогательная функция для удобного выбора дня недели
-fun readDayOfWeek(): DayOfWeek {
+// Day is stored as a number (1 = Mon ... 7 = Sun) so tasks sort by day.
+fun readDayOfWeek(): Int {
     while (true) {
         println("Select a day: 1) Mon  2) Tue  3) Wed  4) Thu  5) Fri  6) Sat  7) Sun")
-        when (readNextInt("Day (1-7): ")) {
-            1 -> return DayOfWeek.MONDAY
-            2 -> return DayOfWeek.TUESDAY
-            3 -> return DayOfWeek.WEDNESDAY
-            4 -> return DayOfWeek.THURSDAY
-            5 -> return DayOfWeek.FRIDAY
-            6 -> return DayOfWeek.SATURDAY
-            7 -> return DayOfWeek.SUNDAY
-            else -> println("Invalid day. Please enter a number between 1 and 7.")
-        }
+        val day = readNextInt("Day (1-7): ")
+        if (day in 1..7) return day
+        println("Invalid day. Please enter a number between 1 and 7.")
     }
 }

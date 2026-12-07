@@ -31,6 +31,10 @@ class TaskService(serializerType: Serializer) {
 
     fun numberOfTasks(): Int = tasks.size
 
+    fun numberOfCompletedTasks(): Int = tasks.count { it.status == "complete" }
+
+    fun numberOfIncompleteTasks(): Int = numberOfTasks() - numberOfCompletedTasks()
+
     fun getTasksByDay(day: Int): List<Task> = tasks.filter { it.dayOfWeek == day }
 
     fun getUnfinishedTasks(): List<Task> = getAllTasks().filter { it.status != "complete" }

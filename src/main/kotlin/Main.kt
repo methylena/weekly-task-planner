@@ -283,6 +283,8 @@ fun runReportMenu() {
             > |  2) Points per project       |
             > |  3) Project progress         |
             > |  4) Unfinished tasks         |
+            > |  5) Task report              |
+            > |  6) Projects with tasks      |
             > |  0) Back                     |
             > -------------------------------
             > ==>> """.trimMargin(">")
@@ -292,10 +294,40 @@ fun runReportMenu() {
             2 -> pointsReport()
             3 -> progressReport()
             4 -> printList(taskService.getUnfinishedTasks())
+            5 -> taskReport()
+            6 -> projectsWithTasksReport()
             0 -> {}
             else -> println("Invalid Option")
         }
     } while (input != 0)
+}
+
+fun taskReport() {
+    println(
+        """
+        > -------------------------
+        > TASK REPORT
+        > -------------------------
+        > Total Tasks:       ${taskService.numberOfTasks()}
+        > Completed Tasks:   ${taskService.numberOfCompletedTasks()}
+        > Incomplete Tasks:  ${taskService.numberOfIncompleteTasks()}
+        > -------------------------""".trimMargin(">")
+    )
+}
+
+fun projectsWithTasksReport() {
+    if (projectService.numberOfProjects() == 0) {
+        println("No projects yet")
+        return
+    }
+    for (project in projectService.getAllProjects()) {
+        println(project.name)
+        val tasks = linkService.tasksOfProject(project.projectId)
+        if (tasks.isEmpty()) println("    (no tasks)")
+        for (task in tasks) {
+            println("    - ${task.title}")
+        }
+    }
 }
 
 fun weeklyPlanReport() {

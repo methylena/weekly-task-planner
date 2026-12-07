@@ -126,6 +126,24 @@ class TaskProjectServiceTest {
     inner class Lists {
 
         @Test
+        fun `getTaskIdsForProject returns the ids of the tasks in that project`() {
+            linkService.assign(planning.taskId, website.projectId)
+            linkService.assign(kanban.taskId, website.projectId)
+            linkService.assign(kanban.taskId, report.projectId)
+
+            assertEquals(listOf(planning.taskId, kanban.taskId), linkService.getTaskIdsForProject(website.projectId))
+            assertEquals(listOf(kanban.taskId), linkService.getTaskIdsForProject(report.projectId))
+        }
+
+        @Test
+        fun `getTaskIdsForProject returns an empty list for a project without tasks or an unknown id`() {
+            linkService.assign(planning.taskId, website.projectId)
+
+            assertTrue(linkService.getTaskIdsForProject(emptyProject.projectId).isEmpty())
+            assertTrue(linkService.getTaskIdsForProject(99).isEmpty())
+        }
+
+        @Test
         fun `tasksOfProject and projectsOfTask return the linked items`() {
             linkService.assign(planning.taskId, website.projectId)
             linkService.assign(kanban.taskId, website.projectId)

@@ -37,13 +37,19 @@ class TaskProjectService(
     fun unassign(taskId: Int, projectId: Int): Boolean =
         links.removeIf { it.taskId == taskId && it.projectId == projectId }
 
+    fun getTaskIdsForProject(projectId: Int): List<Int> {
+        val result = ArrayList<Int>()
+        for (link in links) {
+            if (link.projectId == projectId) result.add(link.taskId)
+        }
+        return result
+    }
+
     fun tasksOfProject(projectId: Int): List<Task> {
         val result = ArrayList<Task>()
-        for (link in links) {
-            if (link.projectId == projectId) {
-                val task = taskService.findTask(link.taskId)
-                if (task != null) result.add(task)
-            }
+        for (taskId in getTaskIdsForProject(projectId)) {
+            val task = taskService.findTask(taskId)
+            if (task != null) result.add(task)
         }
         return result
     }

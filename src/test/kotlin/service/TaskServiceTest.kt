@@ -157,6 +157,29 @@ class TaskServiceTest {
     }
 
     @Nested
+    inner class CountingTasks {
+
+        @Test
+        fun `no task is completed at the start`() {
+            assertEquals(0, populatedTaskService.numberOfCompletedTasks())
+            assertEquals(3, populatedTaskService.numberOfIncompleteTasks())
+        }
+
+        @Test
+        fun `completing a task moves it from incomplete to completed`() {
+            populatedTaskService.completeTask(wednesdayTask.taskId)
+            assertEquals(1, populatedTaskService.numberOfCompletedTasks())
+            assertEquals(2, populatedTaskService.numberOfIncompleteTasks())
+        }
+
+        @Test
+        fun `counts are 0 for an empty service`() {
+            assertEquals(0, emptyTaskService.numberOfCompletedTasks())
+            assertEquals(0, emptyTaskService.numberOfIncompleteTasks())
+        }
+    }
+
+    @Nested
     inner class SearchMethods {
 
         @Test

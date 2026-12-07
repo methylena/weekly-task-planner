@@ -20,7 +20,7 @@ This is Kotlin/Gradle weekly-task-planner console app with XML persistence and s
 Requires Java 25. Gradle is downloaded automatically by the included wrapper.
 
     bash
-    git clone https://github.com/sdrohan/notes-app.git
+    git clone https://github.com/methylena/weekly-task-planner.git
     cd notes-app
     ./gradlew run
     
@@ -36,7 +36,7 @@ Requires Java 25. Gradle is downloaded automatically by the included wrapper.
 
     bash
     ./gradlew jar
-    java -jar build/libs/notes-app-1.0.jar
+    java -jar build/libs/weekly-task-planner-1.0.jar
     Generate API documentation:
 
     bash

@@ -33,6 +33,7 @@ fun runMenu() {
             1 -> runTaskMenu()
             2 -> runProjectMenu()
             3 -> runAssignMenu()
+            4 -> runReportMenu()
             20 -> save()
             21 -> load()
             0 -> logger.info { "Weekly Planner App Exiting" }
@@ -50,6 +51,7 @@ fun mainMenu(): Int {
          > |   1) Tasks                     |
          > |   2) Projects                  |
          > |   3) Assign tasks to projects  |
+         > |   4) Reports                   |
          > ----------------------------------
          > |   20) Save all data            |
          > |   21) Load all data            |
@@ -97,7 +99,7 @@ fun addTask() {
 }
 
 fun updateTask() {
-    val id = readNextInt("Enter Task ID: ")
+    val id = readTaskId()
     if (taskService.findTask(id) == null) {
         println("No task with ID $id")
         return
@@ -108,7 +110,7 @@ fun updateTask() {
 }
 
 fun deleteTask() {
-    val id = readNextInt("Enter Task ID: ")
+    val id = readTaskId()
     // linkService removes the task from every project too
     if (linkService.deleteTask(id)) {
         println("Task $id deleted")
@@ -162,7 +164,7 @@ fun addProject() {
 }
 
 fun updateProject() {
-    val id = readNextInt("Enter Project ID: ")
+    val id = readProjectId()
     if (projectService.findProject(id) == null) {
         println("No project with ID $id")
         return
@@ -173,7 +175,7 @@ fun updateProject() {
 }
 
 fun deleteProject() {
-    val id = readNextInt("Enter Project ID: ")
+    val id = readProjectId()
     if (linkService.deleteProject(id)) {
         println("Project $id deleted")
     } else {
@@ -182,7 +184,7 @@ fun deleteProject() {
 }
 
 fun activateProject() {
-    val id = readNextInt("Enter Project ID: ")
+    val id = readProjectId()
     if (projectService.findProject(id) == null) {
         println("No project with ID $id")
     } else if (linkService.activateProject(id)) {
@@ -219,8 +221,8 @@ fun runAssignMenu() {
         when (input) {
             1 -> assignTask()
             2 -> unassignTask()
-            3 -> printList(linkService.tasksOfProject(readNextInt("Project ID: ")))
-            4 -> printList(linkService.projectsOfTask(readNextInt("Task ID: ")))
+            3 -> printList(linkService.tasksOfProject(readProjectId()))
+            4 -> printList(linkService.projectsOfTask(readTaskId()))
             5 -> completeTask()
             0 -> {}
             else -> println("Invalid Option")
@@ -229,8 +231,8 @@ fun runAssignMenu() {
 }
 
 fun assignTask() {
-    val taskId = readNextInt("Task ID: ")
-    val projectId = readNextInt("Project ID: ")
+    val taskId = readTaskId()
+    val projectId = readProjectId()
     if (linkService.assign(taskId, projectId)) {
         println("Task $taskId assigned to project $projectId")
     } else {
@@ -239,8 +241,8 @@ fun assignTask() {
 }
 
 fun unassignTask() {
-    val taskId = readNextInt("Task ID: ")
-    val projectId = readNextInt("Project ID: ")
+    val taskId = readTaskId()
+    val projectId = readProjectId()
     if (linkService.unassign(taskId, projectId)) {
         println("Task $taskId removed from project $projectId")
     } else {
@@ -249,13 +251,84 @@ fun unassignTask() {
 }
 
 fun completeTask() {
-    val taskId = readNextInt("Task ID: ")
+    val taskId = readTaskId()
     val day = readValidDay("Day completed (1=Mon ... 7=Sun): ")
     val points = linkService.completeTask(taskId, day)
     if (points == null) {
         println("No task with this ID, or it is already complete")
     } else {
         println("Task $taskId complete on ${dayName(day)}: $points points earned")
+    }
+}
+
+// ---------------- REPORTS ----------------
+
+fun runReportMenu() {
+    var input: Int
+    do {
+        input = readNextInt(
+            """
+            > ----------- REPORTS -----------
+            > |  1) Weekly plan              |
+            > |  2) Points per project       |
+            > |  3) Project progress         |
+            > |  4) Unfinished tasks         |
+            > |  0) Back                     |
+            > -------------------------------
+            > ==>> """.trimMargin(">")
+        )
+        when (input) {
+            1 -> weeklyPlanReport()
+            2 -> pointsReport()
+            3 -> progressReport()
+            4 -> printList(taskService.getUnfinishedTasks())
+            0 -> {}
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun weeklyPlanReport() {
+    for (day in 1..7) {
+        println(dayName(day) + ":")
+        val tasks = taskService.getTasksByDay(day)
+        if (tasks.isEmpty()) println("   (free)")
+        for (task in tasks) {
+            // joinToString glues the project names into one line: "Website, Report"
+            var projectNames = linkService.projectsOfTask(task.taskId).joinToString(", ") { it.name }
+            if (projectNames == "") projectNames = "no project"
+            println("   [${task.status}] ${task.title} -> $projectNames")
+        }
+    }
+}
+
+fun pointsReport() {
+    if (projectService.numberOfProjects() == 0) {
+        println("No projects yet")
+        return
+    }
+    for (project in projectService.getAllProjects()) {
+        println("${project.name}: ${linkService.pointsForProject(project.projectId)} pts")
+    }
+    println("TOTAL this week: ${linkService.totalPoints()} pts")
+}
+
+fun progressReport() {
+    if (projectService.numberOfProjects() == 0) {
+        println("No projects yet")
+        return
+    }
+    for (project in projectService.getAllProjects()) {
+        val percent = linkService.progressPercent(project.projectId)
+        // One # for every 10%, dots for the rest: 50% -> #####.....
+        val bar = "#".repeat(percent / 10) + ".".repeat(10 - percent / 10)
+        var note = ""
+        if (project.isActive) {
+            note = "READY TO GO"
+        } else if (linkService.canActivate(project.projectId)) {
+            note = "can be marked ready"
+        }
+        println("${project.name}: [$bar] $percent% $note")
     }
 }
 
@@ -285,6 +358,34 @@ fun load() {
 }
 
 // ---------------- HELPERS ----------------
+
+// Shows a short list of tasks first, so the user does not have to remember IDs.
+fun readTaskId(): Int {
+    val tasks = taskService.getAllTasks()
+    if (tasks.isEmpty()) {
+        println("(no tasks yet)")
+    } else {
+        println("Tasks:")
+        for (task in tasks) {
+            println("   ${task.taskId}: ${task.title} (${dayName(task.dayOfWeek)})")
+        }
+    }
+    return readNextInt("Task ID: ")
+}
+
+// Shows a short list of projects first, so the user does not have to remember IDs.
+fun readProjectId(): Int {
+    val projects = projectService.getAllProjects()
+    if (projects.isEmpty()) {
+        println("(no projects yet)")
+    } else {
+        println("Projects:")
+        for (project in projects) {
+            println("   ${project.projectId}: ${project.name}")
+        }
+    }
+    return readNextInt("Project ID: ")
+}
 
 fun printList(items: List<Any>) {
     if (items.isEmpty()) {

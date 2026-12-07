@@ -3,12 +3,14 @@ package service
 import model.Project
 import persistence.Serializer
 
-class ProjectService(serializerType: Serializer) {
-
+class ProjectService(
+    serializerType: Serializer,
+) {
     private var serializer: Serializer = serializerType
 
     private var projects = ArrayList<Project>()
     private var lastId = 0
+
     private fun getId(): Int = lastId++
 
     fun addProject(project: Project) {
@@ -21,7 +23,10 @@ class ProjectService(serializerType: Serializer) {
 
     fun findProject(id: Int): Project? = projects.find { it.projectId == id }
 
-    fun updateProject(id: Int, updated: Project): Boolean {
+    fun updateProject(
+        id: Int,
+        updated: Project,
+    ): Boolean {
         val index = projects.indexOfFirst { it.projectId == id }
         if (index == -1) return false
         updated.projectId = id
@@ -35,15 +40,14 @@ class ProjectService(serializerType: Serializer) {
 
     fun numberOfProjects(): Int = projects.size
 
-    fun getProjectsByType(type: String): List<Project> =
-        projects.filter { it.projectType.equals(type.trim(), ignoreCase = true) }
+    fun getProjectsByType(type: String): List<Project> = projects.filter { it.projectType.equals(type.trim(), ignoreCase = true) }
 
     fun getActiveProjects(): List<Project> = projects.filter { it.isActive }
 
     fun searchProjects(text: String): List<Project> =
         projects.filter { project ->
-            project.name.contains(text, ignoreCase = true)
-                    || project.description.contains(text, ignoreCase = true)
+            project.name.contains(text, ignoreCase = true) ||
+                project.description.contains(text, ignoreCase = true)
         }
 
     fun load() {

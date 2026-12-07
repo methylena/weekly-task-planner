@@ -6,7 +6,11 @@ import model.TaskProject
 import persistence.Serializer
 
 // Full points on the planned day, minus 20% for each day late, never below 0.
-fun pointsFor(defaultPoints: Int, plannedDay: Int, dayCompleted: Int): Int {
+fun pointsFor(
+    defaultPoints: Int,
+    plannedDay: Int,
+    dayCompleted: Int,
+): Int {
     var daysLate = dayCompleted - plannedDay
     if (daysLate < 0) daysLate = 0
     val percent = 100 - 20 * daysLate
@@ -17,14 +21,16 @@ fun pointsFor(defaultPoints: Int, plannedDay: Int, dayCompleted: Int): Int {
 class TaskProjectService(
     serializerType: Serializer,
     private val taskService: TaskService,
-    private val projectService: ProjectService
+    private val projectService: ProjectService,
 ) {
-
     private var serializer: Serializer = serializerType
 
     private var links = ArrayList<TaskProject>()
 
-    fun assign(taskId: Int, projectId: Int): Boolean {
+    fun assign(
+        taskId: Int,
+        projectId: Int,
+    ): Boolean {
         val task = taskService.findTask(taskId) ?: return false
         val project = projectService.findProject(projectId) ?: return false
         if (links.any { it.taskId == taskId && it.projectId == projectId }) return false
@@ -34,8 +40,10 @@ class TaskProjectService(
         return true
     }
 
-    fun unassign(taskId: Int, projectId: Int): Boolean =
-        links.removeIf { it.taskId == taskId && it.projectId == projectId }
+    fun unassign(
+        taskId: Int,
+        projectId: Int,
+    ): Boolean = links.removeIf { it.taskId == taskId && it.projectId == projectId }
 
     fun getTaskIdsForProject(projectId: Int): List<Int> {
         val result = ArrayList<Int>()
@@ -66,7 +74,10 @@ class TaskProjectService(
     }
 
     // Returns the points earned, or null if the task does not exist or is already complete.
-    fun completeTask(taskId: Int, dayCompleted: Int): Int? {
+    fun completeTask(
+        taskId: Int,
+        dayCompleted: Int,
+    ): Int? {
         val task = taskService.findTask(taskId) ?: return null
         if (task.status == "complete") return null
         val points = pointsFor(task.defaultPoints, task.dayOfWeek, dayCompleted)

@@ -1,7 +1,11 @@
 package service
 
 import model.Project
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -10,15 +14,13 @@ import persistence.XMLSerializer
 import java.io.File
 
 class ProjectServiceTest {
-
     private lateinit var emptyProjectService: ProjectService
     private lateinit var populatedProjectService: ProjectService
     private lateinit var website: Project
     private lateinit var report: Project
     private lateinit var office: Project
 
-    private fun tempFile(extension: String): File =
-        File.createTempFile("projects-test", extension).also { it.deleteOnExit() }
+    private fun tempFile(extension: String): File = File.createTempFile("projects-test", extension).also { it.deleteOnExit() }
 
     @BeforeEach
     fun setUp() {
@@ -35,7 +37,6 @@ class ProjectServiceTest {
 
     @Nested
     inner class AddProjects {
-
         @Test
         fun `addProject increases the number of projects`() {
             assertEquals(0, emptyProjectService.numberOfProjects())
@@ -69,7 +70,6 @@ class ProjectServiceTest {
 
     @Nested
     inner class FindProjects {
-
         @Test
         fun `findProject returns the project with that id`() {
             assertEquals(report, populatedProjectService.findProject(report.projectId))
@@ -84,7 +84,6 @@ class ProjectServiceTest {
 
     @Nested
     inner class UpdateProjects {
-
         @Test
         fun `updateProject changes the fields of an existing project and keeps its id`() {
             val id = website.projectId
@@ -116,7 +115,6 @@ class ProjectServiceTest {
 
     @Nested
     inner class DeleteProjects {
-
         @Test
         fun `deleteProject removes only that project`() {
             assertTrue(populatedProjectService.deleteProject(website.projectId))
@@ -135,7 +133,6 @@ class ProjectServiceTest {
 
     @Nested
     inner class SearchMethods {
-
         @Test
         fun `searchProjects finds text in the name`() {
             assertEquals(listOf(website), populatedProjectService.searchProjects("Website"))
@@ -204,7 +201,6 @@ class ProjectServiceTest {
 
     @Nested
     inner class Persistence {
-
         @Test
         fun `projects saved to JSON load back unchanged and new ids do not repeat`() {
             val file = tempFile(".json")
@@ -218,7 +214,14 @@ class ProjectServiceTest {
             assertEquals(storing.getAllProjects(), loading.getAllProjects())
 
             loading.addProject(Project(name = "New after load"))
-            assertEquals(3, loading.getAllProjects().map { it.projectId }.toSet().size)
+            assertEquals(
+                3,
+                loading
+                    .getAllProjects()
+                    .map { it.projectId }
+                    .toSet()
+                    .size,
+            )
         }
     }
 }

@@ -5,7 +5,7 @@ data class Project(
     var name: String = "",
     var description: String = "",
     var isActive: Boolean = false,
-    var projectType: String = "work"
+    var projectType: String = "work",
 ) {
     override fun toString(): String {
         val state = if (isActive) "READY TO GO" else "in progress"

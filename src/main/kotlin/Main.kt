@@ -33,6 +33,8 @@ fun runMenu() {
             1 -> runTaskMenu()
             2 -> runProjectMenu()
             3 -> runAssignMenu()
+            20 -> save()
+            21 -> load()
             0 -> logger.info { "Weekly Planner App Exiting" }
             else -> println("Invalid Option")
         }
@@ -48,6 +50,9 @@ fun mainMenu(): Int {
          > |   1) Tasks                     |
          > |   2) Projects                  |
          > |   3) Assign tasks to projects  |
+         > ----------------------------------
+         > |   20) Save all data            |
+         > |   21) Load all data            |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -251,6 +256,31 @@ fun completeTask() {
         println("No task with this ID, or it is already complete")
     } else {
         println("Task $taskId complete on ${dayName(day)}: $points points earned")
+    }
+}
+
+// ---------------- SAVE / LOAD ----------------
+
+fun save() {
+    try {
+        taskService.store()
+        projectService.store()
+        linkService.store()
+        println("Saved ${taskService.numberOfTasks()} tasks, ${projectService.numberOfProjects()} projects and ${linkService.numberOfLinks()} links")
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        // Tasks and projects first: links point to their IDs.
+        taskService.load()
+        projectService.load()
+        linkService.load()
+        println("Loaded ${taskService.numberOfTasks()} tasks, ${projectService.numberOfProjects()} projects and ${linkService.numberOfLinks()} links")
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
     }
 }
 

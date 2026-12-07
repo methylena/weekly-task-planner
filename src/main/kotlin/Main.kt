@@ -1,14 +1,23 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
+import model.Project
 import model.Task
 import model.dayName
 import persistence.JSONSerializer
+import service.ProjectService
+import service.TaskProjectService
 import service.TaskService
-import utils.readNextBoolean
 import utils.readNextInt
 import utils.readNextLine
+import utils.readValidDay
+import utils.readValidPoints
+import utils.readValidStatus
+import utils.readValidType
 import java.io.File
 
 val taskService = TaskService(JSONSerializer(File("tasks.json")))
+val projectService = ProjectService(JSONSerializer(File("projects.json")))
+val linkService = TaskProjectService(JSONSerializer(File("links.json")), taskService, projectService)
+
 private val logger = KotlinLogging.logger {}
 
 fun main() {
@@ -21,12 +30,9 @@ fun runMenu() {
     do {
         input = mainMenu()
         when (input) {
-            1 -> addTask()
-            2 -> listAllTasks()
-            3 -> listTasksByDay()
-            4 -> completeTask()
-            5 -> updateTask()
-            6 -> deleteTask()
+            1 -> runTaskMenu()
+            2 -> runProjectMenu()
+            3 -> runAssignMenu()
             0 -> logger.info { "Weekly Planner App Exiting" }
             else -> println("Invalid Option")
         }
@@ -39,13 +45,9 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |      WEEKLY PLANNER APP        |
          > ----------------------------------
-         > | TASK MENU                      |
-         > |   1) Add a task                |
-         > |   2) View all tasks (Week)     |
-         > |   3) View tasks by day         |
-         > |   4) Mark task as completed    |
-         > |   5) Update a task             |
-         > |   6) Delete a task             |
+         > |   1) Tasks                     |
+         > |   2) Projects                  |
+         > |   3) Assign tasks to projects  |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -54,81 +56,210 @@ fun mainMenu(): Int {
     return readNextInt("==>> ")
 }
 
+// ---------------- TASKS ----------------
+
+fun runTaskMenu() {
+    var input: Int
+    do {
+        input = readNextInt(
+            """
+            > ------- TASKS -------
+            > |  1) Add a task     |
+            > |  2) List all tasks |
+            > |  3) Tasks by day   |
+            > |  4) Update a task  |
+            > |  5) Delete a task  |
+            > |  0) Back           |
+            > ---------------------
+            > ==>> """.trimMargin(">")
+        )
+        when (input) {
+            1 -> addTask()
+            2 -> printList(taskService.getAllTasks())
+            3 -> printList(taskService.getTasksByDay(readValidDay("Day (1=Mon ... 7=Sun): ")))
+            4 -> updateTask()
+            5 -> deleteTask()
+            0 -> {}
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
 fun addTask() {
-    val title = readNextLine("Task Title: ")
-    val description = readNextLine("Description: ")
-    val day = readDayOfWeek()
-    val points = readNextInt("Default points: ")
-
-    taskService.addTask(Task(0, day, title, description, "not started", points))
-
-    println("Task added to ${dayName(day)}")
-}
-
-fun listAllTasks() {
-    val tasks = taskService.getAllTasks()
-    if (tasks.isEmpty()) {
-        println("No tasks found for this week.")
-    } else {
-        tasks.forEach { println(it) }
-    }
-}
-
-fun listTasksByDay() {
-    val day = readDayOfWeek()
-    val tasks = taskService.getTasksByDay(day)
-    if (tasks.isEmpty()) {
-        println("No tasks scheduled for ${dayName(day)}.")
-    } else {
-        println("--- Tasks for ${dayName(day)} ---")
-        tasks.forEach { println(it) }
-    }
-}
-
-fun completeTask() {
-    val id = readNextInt("Enter Task ID to mark as completed: ")
-
-    if (taskService.completeTask(id)) {
-        println("Task marked as completed!")
-    } else {
-        println("Task not found or already completed.")
-    }
+    val task = readTaskFields()
+    taskService.addTask(task)
+    println("Task added: $task")
 }
 
 fun updateTask() {
     val id = readNextInt("Enter Task ID: ")
-    val title = readNextLine("New Title: ")
-    val description = readNextLine("New Description: ")
-    val day = readDayOfWeek()
-    val points = readNextInt("New default points: ")
-    val isCompleted = readNextBoolean("Is completed? (y/n): ")
-    val status = if (isCompleted) "complete" else "not started"
-
-    val updated = Task(id, day, title, description, status, points)
-
-    if (taskService.updateTask(id, updated)) {
-        println("Task updated")
-    } else {
-        println("Task not found")
+    if (taskService.findTask(id) == null) {
+        println("No task with ID $id")
+        return
+    }
+    if (taskService.updateTask(id, readTaskFields())) {
+        println("Task updated: ${taskService.findTask(id)}")
     }
 }
 
 fun deleteTask() {
     val id = readNextInt("Enter Task ID: ")
-
-    if (taskService.deleteTask(id)) {
-        println("Task deleted")
+    // linkService removes the task from every project too
+    if (linkService.deleteTask(id)) {
+        println("Task $id deleted")
     } else {
-        println("Task not found")
+        println("No task with ID $id")
     }
 }
 
-// Day is stored as a number (1 = Mon ... 7 = Sun) so tasks sort by day.
-fun readDayOfWeek(): Int {
-    while (true) {
-        println("Select a day: 1) Mon  2) Tue  3) Wed  4) Thu  5) Fri  6) Sat  7) Sun")
-        val day = readNextInt("Day (1-7): ")
-        if (day in 1..7) return day
-        println("Invalid day. Please enter a number between 1 and 7.")
+fun readTaskFields(): Task {
+    val day = readValidDay("Day (1=Mon ... 7=Sun): ")
+    val title = readNextLine("Title: ")
+    val description = readNextLine("Description: ")
+    val status = readValidStatus("Status (not started / in progress / complete): ")
+    val points = readValidPoints("Default points (1-100): ")
+    return Task(0, day, title, description, status, points)
+}
+
+// ---------------- PROJECTS ----------------
+
+fun runProjectMenu() {
+    var input: Int
+    do {
+        input = readNextInt(
+            """
+            > -------- PROJECTS --------
+            > |  1) Add a project       |
+            > |  2) List all projects   |
+            > |  3) Update a project    |
+            > |  4) Delete a project    |
+            > |  5) Mark ready to go    |
+            > |  0) Back                |
+            > --------------------------
+            > ==>> """.trimMargin(">")
+        )
+        when (input) {
+            1 -> addProject()
+            2 -> printList(projectService.getAllProjects())
+            3 -> updateProject()
+            4 -> deleteProject()
+            5 -> activateProject()
+            0 -> {}
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun addProject() {
+    val project = readProjectFields()
+    projectService.addProject(project)
+    println("Project added: $project")
+}
+
+fun updateProject() {
+    val id = readNextInt("Enter Project ID: ")
+    if (projectService.findProject(id) == null) {
+        println("No project with ID $id")
+        return
+    }
+    if (projectService.updateProject(id, readProjectFields())) {
+        println("Project updated: ${projectService.findProject(id)}")
+    }
+}
+
+fun deleteProject() {
+    val id = readNextInt("Enter Project ID: ")
+    if (linkService.deleteProject(id)) {
+        println("Project $id deleted")
+    } else {
+        println("No project with ID $id")
+    }
+}
+
+fun activateProject() {
+    val id = readNextInt("Enter Project ID: ")
+    if (projectService.findProject(id) == null) {
+        println("No project with ID $id")
+    } else if (linkService.activateProject(id)) {
+        println("Project $id is READY TO GO")
+    } else {
+        println("Not allowed: the project needs tasks, and all of them must be complete")
+    }
+}
+
+fun readProjectFields(): Project {
+    val name = readNextLine("Name: ")
+    val description = readNextLine("Description: ")
+    val type = readValidType("Type (chore / work): ")
+    return Project(0, name, description, false, type)
+}
+
+// ---------------- ASSIGN (many-to-many) ----------------
+
+fun runAssignMenu() {
+    var input: Int
+    do {
+        input = readNextInt(
+            """
+            > ------------- ASSIGN -------------
+            > |  1) Assign a task to a project  |
+            > |  2) Unassign a task             |
+            > |  3) Tasks of a project          |
+            > |  4) Projects of a task          |
+            > |  5) Complete a task             |
+            > |  0) Back                        |
+            > ----------------------------------
+            > ==>> """.trimMargin(">")
+        )
+        when (input) {
+            1 -> assignTask()
+            2 -> unassignTask()
+            3 -> printList(linkService.tasksOfProject(readNextInt("Project ID: ")))
+            4 -> printList(linkService.projectsOfTask(readNextInt("Task ID: ")))
+            5 -> completeTask()
+            0 -> {}
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun assignTask() {
+    val taskId = readNextInt("Task ID: ")
+    val projectId = readNextInt("Project ID: ")
+    if (linkService.assign(taskId, projectId)) {
+        println("Task $taskId assigned to project $projectId")
+    } else {
+        println("Not assigned: check that both IDs exist and the task is not already in this project")
+    }
+}
+
+fun unassignTask() {
+    val taskId = readNextInt("Task ID: ")
+    val projectId = readNextInt("Project ID: ")
+    if (linkService.unassign(taskId, projectId)) {
+        println("Task $taskId removed from project $projectId")
+    } else {
+        println("This task is not in this project")
+    }
+}
+
+fun completeTask() {
+    val taskId = readNextInt("Task ID: ")
+    val day = readValidDay("Day completed (1=Mon ... 7=Sun): ")
+    val points = linkService.completeTask(taskId, day)
+    if (points == null) {
+        println("No task with this ID, or it is already complete")
+    } else {
+        println("Task $taskId complete on ${dayName(day)}: $points points earned")
+    }
+}
+
+// ---------------- HELPERS ----------------
+
+fun printList(items: List<Any>) {
+    if (items.isEmpty()) {
+        println("Nothing found")
+    } else {
+        items.forEach { println(it) }
     }
 }

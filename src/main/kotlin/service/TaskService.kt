@@ -3,7 +3,7 @@ package service
 import model.Task
 import persistence.Serializer
 
-class TaskService(serializerType: Serializer){
+class TaskService(serializerType: Serializer) {
 
     private var serializer: Serializer = serializerType
 
@@ -12,126 +12,42 @@ class TaskService(serializerType: Serializer){
     private fun getId(): Int = lastId++
 
     fun addTask(task: Task) {
-        task.id = getId()
-        task.isArchived = false
+        task.taskId = getId()
         tasks.add(task)
     }
 
+    fun getAllTasks(): List<Task> = tasks.sortedBy { it.dayOfWeek }
 
-
-    fun getTasks(): List<Task> {
-        return tasks
-    }
-
-    fun deleteTask(id: Int): Boolean {
-        return tasks.removeIf { it.id == id }
-    }
+    fun findTask(id: Int): Task? = tasks.find { it.taskId == id }
 
     fun updateTask(id: Int, updated: Task): Boolean {
-        val index = tasks.indexOfFirst { it.id == id }
-        if (index != -1) {
-            updated.id = id
-            tasks[index] = updated
-            return true
-        }
-        return false
+        val index = tasks.indexOfFirst { it.taskId == id }
+        if (index == -1) return false
+        updated.taskId = id
+        tasks[index] = updated
+        return true
     }
 
-    fun archiveTask(id: Int): Boolean {
-        for (task in tasks) {
-            if (task.id == id && !task.isArchived) {
-                task.isArchived = true
-                return true
-            }
-        }
-        return false
+    fun deleteTask(id: Int): Boolean = tasks.removeIf { it.taskId == id }
+
+    fun numberOfTasks(): Int = tasks.size
+
+    fun getTasksByDay(day: Int): List<Task> = tasks.filter { it.dayOfWeek == day }
+
+    fun completeTask(id: Int): Boolean {
+        val task = findTask(id) ?: return false
+        if (task.status == "complete") return false
+        task.status = "complete"
+        return true
     }
-
-    fun findTaskById(id: Int): Task? {
-        return tasks.find { it.id == id }
-    }
-
-    fun numberOfTasks(): Int {
-        return tasks.size
-    }
-
-    fun numberOfArchivedTasks() = tasks.count { task: Task -> task.isArchived }
-
-    fun numberOfActiveTasks(): Int {
-        return tasks.stream()
-            .filter { task: Task -> !task.isArchived }
-            .count()
-            .toInt()
-    }
-
-    fun numberOfTasksByCategory(category: String): Int {
-        var count = 0
-
-        for (task in tasks) {
-            if (task.category == category) {
-                count++
-            }
-        }
-
-        return count
-    }
-
-
-    fun numberOfTasksByPriority(priority: Int): Int {
-        return tasks.stream()
-            .filter { task: Task -> task.priority == priority }
-            .count()
-            .toInt()
-    }
-
-    fun getActiveTasks(): List<Task> =
-            tasks.stream()
-                .filter { !it.isArchived }
-                .toList()
-
-
-    fun getArchivedTasks(): List<Task> =
-        tasks.stream()
-            .filter { it.isArchived }
-            .toList()
-
-
-    fun getTasksByCategory(category: String): List<Task> {
-        val result = ArrayList<Task>()
-
-        for (task in tasks) {
-            if (task.category.equals(category, ignoreCase = true)) {
-                result.add(task)
-            }
-        }
-
-        return result
-    }
-
-    fun getTasksByPriority(priority: Int): List<Task> {
-        val result = ArrayList<Task>()
-
-        for (task in tasks) {
-            if (task.priority == priority) {
-                result.add(task)
-            }
-        }
-
-        return result
-    }
-
-    fun searchTasksByContent(content: String): List<Task> =
-        tasks.stream()
-            .filter { task -> task.title.contains(content, ignoreCase = true)
-                    || task.body.contains(content, ignoreCase = true) }
-            .toList()
 
     fun load() {
         val array = serializer.read(Array<Task>::class.java)
         tasks = array.toCollection(ArrayList())
+        // Continue numbering after the loaded tasks, otherwise new tasks reuse old IDs.
+        lastId = (tasks.maxOfOrNull { it.taskId } ?: -1) + 1
     }
 
-    //@Throws(Exception::class)
     fun store() {
         serializer.write(tasks)
     }

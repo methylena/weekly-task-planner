@@ -70,14 +70,16 @@ fun runTaskMenu() {
     do {
         input = readNextInt(
             """
-            > ------- TASKS -------
-            > |  1) Add a task     |
-            > |  2) List all tasks |
-            > |  3) Tasks by day   |
-            > |  4) Update a task  |
-            > |  5) Delete a task  |
-            > |  0) Back           |
-            > ---------------------
+            > -------- TASKS --------
+            > |  1) Add a task       |
+            > |  2) List all tasks   |
+            > |  3) Tasks by day     |
+            > |  4) Update a task    |
+            > |  5) Delete a task    |
+            > |  6) Search tasks     |
+            > |  7) Tasks by status  |
+            > |  0) Back             |
+            > -----------------------
             > ==>> """.trimMargin(">")
         )
         when (input) {
@@ -86,6 +88,8 @@ fun runTaskMenu() {
             3 -> printList(taskService.getTasksByDay(readValidDay("Day (1=Mon ... 7=Sun): ")))
             4 -> updateTask()
             5 -> deleteTask()
+            6 -> printList(taskService.searchTasks(readNextLine("Search for: ")))
+            7 -> printList(taskService.getTasksByStatus(readValidStatus("Status (not started / in progress / complete): ")))
             0 -> {}
             else -> println("Invalid Option")
         }
@@ -141,6 +145,9 @@ fun runProjectMenu() {
             > |  3) Update a project    |
             > |  4) Delete a project    |
             > |  5) Mark ready to go    |
+            > |  6) Search projects     |
+            > |  7) Projects by type    |
+            > |  8) Ready to go list    |
             > |  0) Back                |
             > --------------------------
             > ==>> """.trimMargin(">")
@@ -151,6 +158,9 @@ fun runProjectMenu() {
             3 -> updateProject()
             4 -> deleteProject()
             5 -> activateProject()
+            6 -> printList(projectService.searchProjects(readNextLine("Search for: ")))
+            7 -> printList(projectService.getProjectsByType(readValidType("Type (chore / work): ")))
+            8 -> printList(projectService.getActiveProjects())
             0 -> {}
             else -> println("Invalid Option")
         }

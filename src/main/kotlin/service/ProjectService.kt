@@ -35,6 +35,17 @@ class ProjectService(serializerType: Serializer) {
 
     fun numberOfProjects(): Int = projects.size
 
+    fun getProjectsByType(type: String): List<Project> =
+        projects.filter { it.projectType.equals(type.trim(), ignoreCase = true) }
+
+    fun getActiveProjects(): List<Project> = projects.filter { it.isActive }
+
+    fun searchProjects(text: String): List<Project> =
+        projects.filter { project ->
+            project.name.contains(text, ignoreCase = true)
+                    || project.description.contains(text, ignoreCase = true)
+        }
+
     fun load() {
         val array = serializer.read(Array<Project>::class.java)
         projects = array.toCollection(ArrayList())

@@ -157,6 +157,66 @@ class TaskServiceTest {
     }
 
     @Nested
+    inner class SearchMethods {
+
+        @Test
+        fun `searchTasks finds text in the title`() {
+            assertEquals(listOf(wednesdayTask), populatedTaskService.searchTasks("homepage"))
+        }
+
+        @Test
+        fun `searchTasks finds text in the description`() {
+            assertEquals(listOf(wednesdayTask), populatedTaskService.searchTasks("Figma"))
+        }
+
+        @Test
+        fun `searchTasks is case insensitive`() {
+            assertEquals(listOf(mondayTask), populatedTaskService.searchTasks("WRITE"))
+        }
+
+        @Test
+        fun `searchTasks finds a partial match`() {
+            assertEquals(listOf(fridayTask), populatedTaskService.searchTasks("pap"))
+        }
+
+        @Test
+        fun `searchTasks returns every match sorted by day`() {
+            // "de" is in "Design homepage" and in "Clear the desk"
+            assertEquals(listOf(wednesdayTask, fridayTask), populatedTaskService.searchTasks("de"))
+        }
+
+        @Test
+        fun `searchTasks returns an empty list when nothing matches`() {
+            assertTrue(populatedTaskService.searchTasks("xyz").isEmpty())
+        }
+
+        @Test
+        fun `searchTasks returns an empty list for an empty service`() {
+            assertTrue(emptyTaskService.searchTasks("Write").isEmpty())
+        }
+
+        @Test
+        fun `getTasksByStatus returns only tasks with that status`() {
+            assertEquals(listOf(mondayTask, fridayTask), populatedTaskService.getTasksByStatus("not started"))
+        }
+
+        @Test
+        fun `getTasksByStatus is case insensitive`() {
+            assertEquals(listOf(wednesdayTask), populatedTaskService.getTasksByStatus("IN PROGRESS"))
+        }
+
+        @Test
+        fun `getTasksByStatus returns an empty list when no task has that status`() {
+            assertTrue(populatedTaskService.getTasksByStatus("complete").isEmpty())
+        }
+
+        @Test
+        fun `getTasksByStatus returns an empty list for an empty service`() {
+            assertTrue(emptyTaskService.getTasksByStatus("not started").isEmpty())
+        }
+    }
+
+    @Nested
     inner class CompleteTasks {
 
         @Test

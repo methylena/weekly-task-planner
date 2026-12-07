@@ -134,6 +134,75 @@ class ProjectServiceTest {
     }
 
     @Nested
+    inner class SearchMethods {
+
+        @Test
+        fun `searchProjects finds text in the name`() {
+            assertEquals(listOf(website), populatedProjectService.searchProjects("Website"))
+        }
+
+        @Test
+        fun `searchProjects finds text in the description`() {
+            assertEquals(listOf(report), populatedProjectService.searchProjects("numbers"))
+        }
+
+        @Test
+        fun `searchProjects is case insensitive`() {
+            assertEquals(listOf(office), populatedProjectService.searchProjects("OFFICE"))
+        }
+
+        @Test
+        fun `searchProjects finds a partial match`() {
+            assertEquals(listOf(report), populatedProjectService.searchProjects("arter"))
+        }
+
+        @Test
+        fun `searchProjects returns every match`() {
+            // "re" is in "redesign", "report" and "shared"
+            assertEquals(listOf(website, report, office), populatedProjectService.searchProjects("re"))
+        }
+
+        @Test
+        fun `searchProjects returns an empty list when nothing matches`() {
+            assertTrue(populatedProjectService.searchProjects("xyz").isEmpty())
+        }
+
+        @Test
+        fun `searchProjects returns an empty list for an empty service`() {
+            assertTrue(emptyProjectService.searchProjects("Website").isEmpty())
+        }
+
+        @Test
+        fun `getProjectsByType returns only projects of that type`() {
+            assertEquals(listOf(website, report), populatedProjectService.getProjectsByType("work"))
+            assertEquals(listOf(office), populatedProjectService.getProjectsByType("chore"))
+        }
+
+        @Test
+        fun `getProjectsByType is case insensitive`() {
+            assertEquals(listOf(office), populatedProjectService.getProjectsByType("CHORE"))
+        }
+
+        @Test
+        fun `getProjectsByType returns an empty list for an empty service`() {
+            assertTrue(emptyProjectService.getProjectsByType("work").isEmpty())
+        }
+
+        @Test
+        fun `getActiveProjects returns an empty list when no project is ready`() {
+            assertTrue(populatedProjectService.getActiveProjects().isEmpty())
+            assertTrue(emptyProjectService.getActiveProjects().isEmpty())
+        }
+
+        @Test
+        fun `getActiveProjects returns only ready projects`() {
+            // In the app only TaskProjectService.activateProject sets this; here we set it to test the filter.
+            report.isActive = true
+            assertEquals(listOf(report), populatedProjectService.getActiveProjects())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @Test

@@ -35,6 +35,15 @@ class TaskService(serializerType: Serializer) {
 
     fun getUnfinishedTasks(): List<Task> = getAllTasks().filter { it.status != "complete" }
 
+    fun getTasksByStatus(status: String): List<Task> =
+        getAllTasks().filter { it.status.equals(status.trim(), ignoreCase = true) }
+
+    fun searchTasks(text: String): List<Task> =
+        getAllTasks().filter { task ->
+            task.title.contains(text, ignoreCase = true)
+                    || task.description.contains(text, ignoreCase = true)
+        }
+
     fun completeTask(id: Int): Boolean {
         val task = findTask(id) ?: return false
         if (task.status == "complete") return false

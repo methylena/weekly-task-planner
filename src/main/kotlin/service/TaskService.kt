@@ -6,7 +6,6 @@ import persistence.Serializer
 class TaskService(serializerType: Serializer) {
 
     private var serializer: Serializer = serializerType
-
     private var tasks = ArrayList<Task>()
     private var lastId = 0
     private fun getId(): Int = lastId++

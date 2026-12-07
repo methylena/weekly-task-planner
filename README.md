@@ -34,5 +34,5 @@ Requires Java 25. Gradle is downloaded automatically by the included wrapper.
     java -jar build/libs/notes-app-1.0.jar
     Generate API documentation:
 
-bash
-./gradlew dokkaGenerateHtml
+    bash
+    ./gradlew dokkaGenerateHtml

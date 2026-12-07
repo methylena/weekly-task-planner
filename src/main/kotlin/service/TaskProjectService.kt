@@ -97,6 +97,33 @@ class TaskProjectService(
         return projectService.deleteProject(projectId)
     }
 
+    fun pointsForProject(projectId: Int): Int {
+        var total = 0
+        for (link in links) {
+            if (link.projectId == projectId) total += link.pointsEarned
+        }
+        return total
+    }
+
+    // A task in two projects earns points for both projects, so it counts twice here.
+    fun totalPoints(): Int {
+        var total = 0
+        for (link in links) {
+            total += link.pointsEarned
+        }
+        return total
+    }
+
+    fun progressPercent(projectId: Int): Int {
+        val tasks = tasksOfProject(projectId)
+        if (tasks.isEmpty()) return 0
+        var done = 0
+        for (task in tasks) {
+            if (task.status == "complete") done++
+        }
+        return done * 100 / tasks.size
+    }
+
     fun numberOfLinks(): Int = links.size
 
     fun load() {

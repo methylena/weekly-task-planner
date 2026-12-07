@@ -33,6 +33,8 @@ class TaskService(serializerType: Serializer) {
 
     fun getTasksByDay(day: Int): List<Task> = tasks.filter { it.dayOfWeek == day }
 
+    fun getUnfinishedTasks(): List<Task> = getAllTasks().filter { it.status != "complete" }
+
     fun completeTask(id: Int): Boolean {
         val task = findTask(id) ?: return false
         if (task.status == "complete") return false

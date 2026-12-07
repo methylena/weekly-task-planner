@@ -143,6 +143,17 @@ class TaskServiceTest {
             assertEquals(listOf(wednesdayTask), populatedTaskService.getTasksByDay(3))
             assertTrue(populatedTaskService.getTasksByDay(7).isEmpty())
         }
+
+        @Test
+        fun `getUnfinishedTasks leaves out complete tasks`() {
+            populatedTaskService.completeTask(wednesdayTask.taskId)
+            assertEquals(listOf(mondayTask, fridayTask), populatedTaskService.getUnfinishedTasks())
+        }
+
+        @Test
+        fun `getUnfinishedTasks returns an empty list for an empty service`() {
+            assertTrue(emptyTaskService.getUnfinishedTasks().isEmpty())
+        }
     }
 
     @Nested

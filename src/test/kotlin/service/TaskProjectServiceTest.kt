@@ -231,6 +231,60 @@ class TaskProjectServiceTest {
     }
 
     @Nested
+    inner class Reports {
+
+        @BeforeEach
+        fun assignTasks() {
+            linkService.assign(planning.taskId, website.projectId)
+            linkService.assign(kanban.taskId, website.projectId)
+            linkService.assign(kanban.taskId, report.projectId)
+        }
+
+        @Test
+        fun `points are 0 before any task is completed`() {
+            assertEquals(0, linkService.pointsForProject(website.projectId))
+            assertEquals(0, linkService.totalPoints())
+        }
+
+        @Test
+        fun `pointsForProject adds the points of the project tasks only`() {
+            linkService.completeTask(planning.taskId, 1) // on time: 20
+            linkService.completeTask(kanban.taskId, 3)   // 1 day late: 8
+
+            assertEquals(28, linkService.pointsForProject(website.projectId))
+            assertEquals(8, linkService.pointsForProject(report.projectId))
+            assertEquals(0, linkService.pointsForProject(emptyProject.projectId))
+        }
+
+        @Test
+        fun `totalPoints adds the points of every link`() {
+            linkService.completeTask(planning.taskId, 1)
+            linkService.completeTask(kanban.taskId, 3)
+
+            // kanban is in two projects, so its 8 points count twice: 20 + 8 + 8
+            assertEquals(36, linkService.totalPoints())
+        }
+
+        @Test
+        fun `progress is 0 percent for a project without tasks`() {
+            assertEquals(0, linkService.progressPercent(emptyProject.projectId))
+        }
+
+        @Test
+        fun `progress is 50 percent when one of two tasks is complete`() {
+            linkService.completeTask(planning.taskId, 1)
+            assertEquals(50, linkService.progressPercent(website.projectId))
+        }
+
+        @Test
+        fun `progress is 100 percent when all tasks are complete`() {
+            linkService.completeTask(planning.taskId, 1)
+            linkService.completeTask(kanban.taskId, 2)
+            assertEquals(100, linkService.progressPercent(website.projectId))
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @Test

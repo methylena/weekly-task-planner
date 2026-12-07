@@ -1,6 +1,6 @@
 # Weekly Task Planner
 
-![Seven-day planner with tasks marked across the week](assets/week-strip.svg)
+![Seven-day planner with tasks marked across the week]
 
 Plan the week from your terminal. Give each task a day and a points estimate, group tasks into projects, and use the weekly plan to see what’s coming up.
 

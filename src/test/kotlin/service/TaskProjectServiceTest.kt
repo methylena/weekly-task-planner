@@ -2,7 +2,10 @@ package service
 
 import model.Project
 import model.Task
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -11,19 +14,17 @@ import persistence.XMLSerializer
 import java.io.File
 
 class TaskProjectServiceTest {
-
     private lateinit var taskService: TaskService
     private lateinit var projectService: ProjectService
     private lateinit var linkService: TaskProjectService
 
-    private lateinit var planning: Task  // Monday, 20 points
-    private lateinit var kanban: Task    // Tuesday, 10 points
+    private lateinit var planning: Task // Monday, 20 points
+    private lateinit var kanban: Task // Tuesday, 10 points
     private lateinit var website: Project
     private lateinit var report: Project
     private lateinit var emptyProject: Project
 
-    private fun tempFile(extension: String): File =
-        File.createTempFile("links-test", extension).also { it.deleteOnExit() }
+    private fun tempFile(extension: String): File = File.createTempFile("links-test", extension).also { it.deleteOnExit() }
 
     @BeforeEach
     fun setUp() {
@@ -46,7 +47,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class Points {
-
         @Test
         fun `full points when completed on the planned day`() {
             assertEquals(10, pointsFor(10, 3, 3))
@@ -72,7 +72,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class Assign {
-
         @Test
         fun `assign links an existing task to an existing project`() {
             assertTrue(linkService.assign(planning.taskId, website.projectId))
@@ -108,7 +107,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class Unassign {
-
         @Test
         fun `unassign removes the link`() {
             linkService.assign(planning.taskId, website.projectId)
@@ -124,7 +122,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class Lists {
-
         @Test
         fun `getTaskIdsForProject returns the ids of the tasks in that project`() {
             linkService.assign(planning.taskId, website.projectId)
@@ -160,7 +157,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class CompleteTask {
-
         @Test
         fun `completeTask marks the task complete and stores points in every link`() {
             linkService.assign(kanban.taskId, website.projectId)
@@ -185,7 +181,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class ActivateProject {
-
         @Test
         fun `project cannot be activated while a task is not complete`() {
             linkService.assign(planning.taskId, website.projectId)
@@ -225,7 +220,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class DeleteWithLinks {
-
         @Test
         fun `deleting a task also removes its links`() {
             linkService.assign(planning.taskId, website.projectId)
@@ -250,7 +244,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class Reports {
-
         @BeforeEach
         fun assignTasks() {
             linkService.assign(planning.taskId, website.projectId)
@@ -267,7 +260,7 @@ class TaskProjectServiceTest {
         @Test
         fun `pointsForProject adds the points of the project tasks only`() {
             linkService.completeTask(planning.taskId, 1) // on time: 20
-            linkService.completeTask(kanban.taskId, 3)   // 1 day late: 8
+            linkService.completeTask(kanban.taskId, 3) // 1 day late: 8
 
             assertEquals(28, linkService.pointsForProject(website.projectId))
             assertEquals(8, linkService.pointsForProject(report.projectId))
@@ -304,7 +297,6 @@ class TaskProjectServiceTest {
 
     @Nested
     inner class Persistence {
-
         @Test
         fun `links saved to JSON load back unchanged`() {
             val file = tempFile(".json")

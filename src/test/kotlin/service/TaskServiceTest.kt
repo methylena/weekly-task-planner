@@ -1,7 +1,11 @@
 package service
 
 import model.Task
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -10,15 +14,13 @@ import persistence.XMLSerializer
 import java.io.File
 
 class TaskServiceTest {
-
     private lateinit var emptyTaskService: TaskService
     private lateinit var populatedTaskService: TaskService
     private lateinit var mondayTask: Task
     private lateinit var wednesdayTask: Task
     private lateinit var fridayTask: Task
 
-    private fun tempFile(extension: String): File =
-        File.createTempFile("tasks-test", extension).also { it.deleteOnExit() }
+    private fun tempFile(extension: String): File = File.createTempFile("tasks-test", extension).also { it.deleteOnExit() }
 
     @BeforeEach
     fun setUp() {
@@ -36,7 +38,6 @@ class TaskServiceTest {
 
     @Nested
     inner class AddTasks {
-
         @Test
         fun `addTask increases the number of tasks`() {
             assertEquals(0, emptyTaskService.numberOfTasks())
@@ -65,7 +66,6 @@ class TaskServiceTest {
 
     @Nested
     inner class FindTasks {
-
         @Test
         fun `findTask returns the task with that id`() {
             assertEquals(fridayTask, populatedTaskService.findTask(fridayTask.taskId))
@@ -80,7 +80,6 @@ class TaskServiceTest {
 
     @Nested
     inner class UpdateTasks {
-
         @Test
         fun `updateTask changes the fields of an existing task and keeps its id`() {
             val id = mondayTask.taskId
@@ -107,7 +106,6 @@ class TaskServiceTest {
 
     @Nested
     inner class DeleteTasks {
-
         @Test
         fun `deleteTask removes only that task`() {
             assertTrue(populatedTaskService.deleteTask(mondayTask.taskId))
@@ -126,7 +124,6 @@ class TaskServiceTest {
 
     @Nested
     inner class ListingTasks {
-
         @Test
         fun `getAllTasks returns tasks sorted by day of week`() {
             val days = populatedTaskService.getAllTasks().map { it.dayOfWeek }
@@ -158,7 +155,6 @@ class TaskServiceTest {
 
     @Nested
     inner class CountingTasks {
-
         @Test
         fun `no task is completed at the start`() {
             assertEquals(0, populatedTaskService.numberOfCompletedTasks())
@@ -181,7 +177,6 @@ class TaskServiceTest {
 
     @Nested
     inner class SearchMethods {
-
         @Test
         fun `searchTasks finds text in the title`() {
             assertEquals(listOf(wednesdayTask), populatedTaskService.searchTasks("homepage"))
@@ -241,7 +236,6 @@ class TaskServiceTest {
 
     @Nested
     inner class CompleteTasks {
-
         @Test
         fun `completeTask marks an open task as complete`() {
             assertTrue(populatedTaskService.completeTask(mondayTask.taskId))
@@ -262,7 +256,6 @@ class TaskServiceTest {
 
     @Nested
     inner class Persistence {
-
         @Test
         fun `tasks saved to JSON load back unchanged and new ids do not repeat`() {
             val file = tempFile(".json")
@@ -276,7 +269,14 @@ class TaskServiceTest {
             assertEquals(storing.getAllTasks(), loading.getAllTasks())
 
             loading.addTask(Task(title = "New after load"))
-            assertEquals(3, loading.getAllTasks().map { it.taskId }.toSet().size)
+            assertEquals(
+                3,
+                loading
+                    .getAllTasks()
+                    .map { it.taskId }
+                    .toSet()
+                    .size,
+            )
         }
     }
 }

@@ -58,7 +58,7 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
-         > """.trimMargin(">")
+         > """.trimMargin(">"),
     )
     return readNextInt("==>> ")
 }
@@ -68,8 +68,9 @@ fun mainMenu(): Int {
 fun runTaskMenu() {
     var input: Int
     do {
-        input = readNextInt(
-            """
+        input =
+            readNextInt(
+                """
             > -------- TASKS --------
             > |  1) Add a task       |
             > |  2) List all tasks   |
@@ -80,18 +81,42 @@ fun runTaskMenu() {
             > |  7) Tasks by status  |
             > |  0) Back             |
             > -----------------------
-            > ==>> """.trimMargin(">")
-        )
+            > ==>> """.trimMargin(">"),
+            )
         when (input) {
-            1 -> addTask()
-            2 -> printList(taskService.getAllTasks())
-            3 -> printList(taskService.getTasksByDay(readValidDay("Day (1=Mon ... 7=Sun): ")))
-            4 -> updateTask()
-            5 -> deleteTask()
-            6 -> printList(taskService.searchTasks(readNextLine("Search for: ")))
-            7 -> printList(taskService.getTasksByStatus(readValidStatus("Status (not started / in progress / complete): ")))
+            1 -> {
+                addTask()
+            }
+
+            2 -> {
+                printList(taskService.getAllTasks())
+            }
+
+            3 -> {
+                printList(taskService.getTasksByDay(readValidDay("Day (1=Mon ... 7=Sun): ")))
+            }
+
+            4 -> {
+                updateTask()
+            }
+
+            5 -> {
+                deleteTask()
+            }
+
+            6 -> {
+                printList(taskService.searchTasks(readNextLine("Search for: ")))
+            }
+
+            7 -> {
+                printList(taskService.getTasksByStatus(readValidStatus("Status (not started / in progress / complete): ")))
+            }
+
             0 -> {}
-            else -> println("Invalid Option")
+
+            else -> {
+                println("Invalid Option")
+            }
         }
     } while (input != 0)
 }
@@ -137,8 +162,9 @@ fun readTaskFields(): Task {
 fun runProjectMenu() {
     var input: Int
     do {
-        input = readNextInt(
-            """
+        input =
+            readNextInt(
+                """
             > -------- PROJECTS --------
             > |  1) Add a project       |
             > |  2) List all projects   |
@@ -150,19 +176,46 @@ fun runProjectMenu() {
             > |  8) Ready to go list    |
             > |  0) Back                |
             > --------------------------
-            > ==>> """.trimMargin(">")
-        )
+            > ==>> """.trimMargin(">"),
+            )
         when (input) {
-            1 -> addProject()
-            2 -> printList(projectService.getAllProjects())
-            3 -> updateProject()
-            4 -> deleteProject()
-            5 -> activateProject()
-            6 -> printList(projectService.searchProjects(readNextLine("Search for: ")))
-            7 -> printList(projectService.getProjectsByType(readValidType("Type (chore / work): ")))
-            8 -> printList(projectService.getActiveProjects())
+            1 -> {
+                addProject()
+            }
+
+            2 -> {
+                printList(projectService.getAllProjects())
+            }
+
+            3 -> {
+                updateProject()
+            }
+
+            4 -> {
+                deleteProject()
+            }
+
+            5 -> {
+                activateProject()
+            }
+
+            6 -> {
+                printList(projectService.searchProjects(readNextLine("Search for: ")))
+            }
+
+            7 -> {
+                printList(projectService.getProjectsByType(readValidType("Type (chore / work): ")))
+            }
+
+            8 -> {
+                printList(projectService.getActiveProjects())
+            }
+
             0 -> {}
-            else -> println("Invalid Option")
+
+            else -> {
+                println("Invalid Option")
+            }
         }
     } while (input != 0)
 }
@@ -216,8 +269,9 @@ fun readProjectFields(): Project {
 fun runAssignMenu() {
     var input: Int
     do {
-        input = readNextInt(
-            """
+        input =
+            readNextInt(
+                """
             > ------------- ASSIGN -------------
             > |  1) Assign a task to a project  |
             > |  2) Unassign a task             |
@@ -226,16 +280,34 @@ fun runAssignMenu() {
             > |  5) Complete a task             |
             > |  0) Back                        |
             > ----------------------------------
-            > ==>> """.trimMargin(">")
-        )
+            > ==>> """.trimMargin(">"),
+            )
         when (input) {
-            1 -> assignTask()
-            2 -> unassignTask()
-            3 -> printList(linkService.tasksOfProject(readProjectId()))
-            4 -> printList(linkService.projectsOfTask(readTaskId()))
-            5 -> completeTask()
+            1 -> {
+                assignTask()
+            }
+
+            2 -> {
+                unassignTask()
+            }
+
+            3 -> {
+                printList(linkService.tasksOfProject(readProjectId()))
+            }
+
+            4 -> {
+                printList(linkService.projectsOfTask(readTaskId()))
+            }
+
+            5 -> {
+                completeTask()
+            }
+
             0 -> {}
-            else -> println("Invalid Option")
+
+            else -> {
+                println("Invalid Option")
+            }
         }
     } while (input != 0)
 }
@@ -276,8 +348,9 @@ fun completeTask() {
 fun runReportMenu() {
     var input: Int
     do {
-        input = readNextInt(
-            """
+        input =
+            readNextInt(
+                """
             > ----------- REPORTS -----------
             > |  1) Weekly plan              |
             > |  2) Points per project       |
@@ -287,17 +360,38 @@ fun runReportMenu() {
             > |  6) Projects with tasks      |
             > |  0) Back                     |
             > -------------------------------
-            > ==>> """.trimMargin(">")
-        )
+            > ==>> """.trimMargin(">"),
+            )
         when (input) {
-            1 -> weeklyPlanReport()
-            2 -> pointsReport()
-            3 -> progressReport()
-            4 -> printList(taskService.getUnfinishedTasks())
-            5 -> taskReport()
-            6 -> projectsWithTasksReport()
+            1 -> {
+                weeklyPlanReport()
+            }
+
+            2 -> {
+                pointsReport()
+            }
+
+            3 -> {
+                progressReport()
+            }
+
+            4 -> {
+                printList(taskService.getUnfinishedTasks())
+            }
+
+            5 -> {
+                taskReport()
+            }
+
+            6 -> {
+                projectsWithTasksReport()
+            }
+
             0 -> {}
-            else -> println("Invalid Option")
+
+            else -> {
+                println("Invalid Option")
+            }
         }
     } while (input != 0)
 }
@@ -311,7 +405,7 @@ fun taskReport() {
         > Total Tasks:       ${taskService.numberOfTasks()}
         > Completed Tasks:   ${taskService.numberOfCompletedTasks()}
         > Incomplete Tasks:  ${taskService.numberOfIncompleteTasks()}
-        > -------------------------""".trimMargin(">")
+        > -------------------------""".trimMargin(">"),
     )
 }
 
@@ -381,7 +475,9 @@ fun save() {
         taskService.store()
         projectService.store()
         linkService.store()
-        println("Saved ${taskService.numberOfTasks()} tasks, ${projectService.numberOfProjects()} projects and ${linkService.numberOfLinks()} links")
+        println(
+            "Saved ${taskService.numberOfTasks()} tasks, ${projectService.numberOfProjects()} projects and ${linkService.numberOfLinks()} links",
+        )
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
     }
@@ -393,7 +489,9 @@ fun load() {
         taskService.load()
         projectService.load()
         linkService.load()
-        println("Loaded ${taskService.numberOfTasks()} tasks, ${projectService.numberOfProjects()} projects and ${linkService.numberOfLinks()} links")
+        println(
+            "Loaded ${taskService.numberOfTasks()} tasks, ${projectService.numberOfProjects()} projects and ${linkService.numberOfLinks()} links",
+        )
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }

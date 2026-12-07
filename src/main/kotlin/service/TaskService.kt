@@ -3,11 +3,13 @@ package service
 import model.Task
 import persistence.Serializer
 
-class TaskService(serializerType: Serializer) {
-
+class TaskService(
+    serializerType: Serializer,
+) {
     private var serializer: Serializer = serializerType
     private var tasks = ArrayList<Task>()
     private var lastId = 0
+
     private fun getId(): Int = lastId++
 
     fun addTask(task: Task) {
@@ -19,7 +21,10 @@ class TaskService(serializerType: Serializer) {
 
     fun findTask(id: Int): Task? = tasks.find { it.taskId == id }
 
-    fun updateTask(id: Int, updated: Task): Boolean {
+    fun updateTask(
+        id: Int,
+        updated: Task,
+    ): Boolean {
         val index = tasks.indexOfFirst { it.taskId == id }
         if (index == -1) return false
         updated.taskId = id
@@ -39,13 +44,12 @@ class TaskService(serializerType: Serializer) {
 
     fun getUnfinishedTasks(): List<Task> = getAllTasks().filter { it.status != "complete" }
 
-    fun getTasksByStatus(status: String): List<Task> =
-        getAllTasks().filter { it.status.equals(status.trim(), ignoreCase = true) }
+    fun getTasksByStatus(status: String): List<Task> = getAllTasks().filter { it.status.equals(status.trim(), ignoreCase = true) }
 
     fun searchTasks(text: String): List<Task> =
         getAllTasks().filter { task ->
-            task.title.contains(text, ignoreCase = true)
-                    || task.description.contains(text, ignoreCase = true)
+            task.title.contains(text, ignoreCase = true) ||
+                task.description.contains(text, ignoreCase = true)
         }
 
     fun completeTask(id: Int): Boolean {

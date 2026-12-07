@@ -1,10 +1,10 @@
 package utils
 
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ValidationTest {
-
     @Test
     fun `isValidDay accepts 1 to 7`() {
         assertTrue(isValidDay(1))
